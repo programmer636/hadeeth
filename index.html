@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تاقیکردنەوەی چل حەدیسی نەوەوی</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c5aa0;
+            margin-bottom: 30px;
+        }
+
+        .question {
+            font-size: 18px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-right: 4px solid #2c5aa0;
+        }
+
+        .options {
+            margin: 20px 0;
+        }
+
+        .option {
+            display: block;
+            margin: 10px 0;
+            padding: 12px;
+            background: #e3f2fd;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+
+        .option:hover {
+            background: #bbdefb;
+        }
+
+        .correct {
+            background: #c8e6c9 !important;
+            color: #2e7d32;
+        }
+
+        .wrong {
+            background: #ffcdd2 !important;
+            color: #c62828;
+        }
+
+        .score {
+            font-size: 20px;
+            margin: 20px 0;
+            color: #2c5aa0;
+            font-weight: bold;
+        }
+
+        .next-btn {
+            background: #4caf50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+
+        .next-btn:hover {
+            background: #45a049;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🕌 تاقیکردنەوەی چل حەدیسی نەوەوی</h1>
+        
+        <div class="score">خاڵەکان: <span id="score">0</span></div>
+        
+        <div class="question" id="question">کرتە لەسەر 'دەستپێکردن' بۆ دەستپێکردن</div>
+        
+        <div class="options" id="options"></div>
+        
+        <button class="next-btn" onclick="nextQuestion()">دەستپێکردن</button>
+    </div>
+
+    <script>
+        // المتغيرات الأساسية
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        // پرسیارەکان (10 پرسیار تەنها)
+        const questions = [
+            {
+                question: "کێ ڕاویی حەدیسی یەکەمە 'کارەکان بە نیەتەکانەوەیە'؟",
+                options: ["عومەر کوڕی خەتاب", "ئەبوو هوورەیرە", "عەلی کوڕی ئەبی تالیب", "ئەنەس کوڕی مالیک"],
+                correct: 0
+            },
+            {
+                question: "مانای 'یەقین' چییە لە حەدیسەکاندا؟",
+                options: ["گومان", "ظەن", "زانینی قەت و قڕ", "خەمڵاندن"],
+                correct: 2
+            },
+            {
+                question: "کێ ڕاویی حەدیسی 'کەس باوەڕ ناهێنێت تا ئەوەی حەز لێی دەکات بۆ خۆی، بۆ برادەرەکەشی حەز لێی بکات'؟",
+                options: ["ئەبوو هوورەیرە", "ئەنەس کوڕی مالیک", "عەبدوڵڵا کوڕی عومەر", "عائیشە"],
+                correct: 1
+            },
+            {
+                question: "مانای 'بیر' چییە لە حەدیسدا؟",
+                options: ["ڕاستگۆیی تەنها", "چاکە و چاکەکردن", "نوێژ", "زەکات"],
+                correct: 1
+            },
+            {
+                question: "ئامانجی حەدیسی 'ئایین ڕاوێژکردنە' چییە؟",
+                options: ["گرنگی ڕاوێژ پیشاندان", "هانەگری نوێژ", "ئاگاداری لە درۆ", "بانگەوازی حەج"],
+                correct: 0
+            },
+            {
+                question: "مانای 'ئیحسان' چییە لە حەدیسی جبرائیلدا؟",
+                options: ["زەکات", "خوای بپەرستیت وەک ئەوەی دەیبینیت", "سەدەقە", "حەج"],
+                correct: 1
+            },
+            {
+                question: "کێ ڕاویی حەدیسی 'خودا بپارێزە، خوداش دەتپارێزێت'؟",
+                options: ["ئەبوو هوورەیرە", "ئیبن عەباس", "عەلی کوڕی ئەبی تالیب", "عومەر کوڕی خەتاب"],
+                correct: 1
+            },
+            {
+                question: "مانای 'ڕەیب' چییە لە حەدیسدا؟",
+                options: ["یەقین", "گومان و نیگەرانی", "خۆشی", "خەم"],
+                correct: 1
+            },
+            {
+                question: "کێ ڕاویی حەدیسی 'لە دونیادا وەک نامۆیەک بە'؟",
+                options: ["ئیبن عومەر", "ئەبوو هوورەیرە", "ئەنەس", "جابیر"],
+                correct: 0
+            },
+            {
+                question: "ئامانجی حەدیسی 'زیان نییە و زیانگەیاندنیش نییە' چییە؟",
+                options: ["ڕێگری لە ستەم", "هانەگری عەدالەت", "پاراستنی مافەکان", "هەموو ئەمانە"],
+                correct: 3
+            }
+        ];
+
+        // وظيفة عرض السؤال
+        function showQuestion() {
+            // ئەگەر پرسیارەکان تەواو بوون
+            if (currentQuestion >= questions.length) {
+                document.getElementById("question").innerHTML = 
+                    `تاقیکردنەوە تەواو بوو!<br>ئەنجامی کۆتایی: ${score}/${questions.length}`;
+                document.querySelector(".next-btn").innerHTML = "دووبارە دەستپێبکەرەوە";
+                document.querySelector(".next-btn").onclick = restartQuiz;
+                return;
+            }
+
+            // پیشاندانی پرسیاری ئێستا
+            let q = questions[currentQuestion];
+            document.getElementById("question").innerHTML = 
+                `${currentQuestion + 1}. ${q.question}`;
+            
+            // پیشاندانی هەڵبژاردەکان
+            let optionsHTML = "";
+            for (let i = 0; i < q.options.length; i++) {
+                optionsHTML += `<button class="option" onclick="selectAnswer(${i})">${q.options[i]}</button>`;
+            }
+            document.getElementById("options").innerHTML = optionsHTML;
+            
+            answered = false;
+            document.querySelector(".next-btn").classList.add("hidden");
+        }
+
+        // فەنکشنی هەڵبژاردنی وەڵام
+        function selectAnswer(answerIndex) {
+            if (answered) return; // ڕێگری لە وەڵامی دووبارە
+            
+            answered = true;
+            let q = questions[currentQuestion];
+            let options = document.querySelectorAll(".option");
+            
+            // ڕەنگکردنی وەڵامی ڕاست
+            options[q.correct].classList.add("correct");
+            
+            // ئەگەر وەڵامەکە هەڵە بوو
+            if (answerIndex !== q.correct) {
+                options[answerIndex].classList.add("wrong");
+            } else {
+                // زیادکردنی خاڵ بۆ وەڵامی ڕاست
+                score++;
+                document.getElementById("score").innerHTML = score;
+            }
+            
+            // ڕێگری لە کرتەکردن لەسەر هەڵبژاردەکان
+            for (let i = 0; i < options.length; i++) {
+                options[i].disabled = true;
+            }
+            
+            // پیشاندانی دووگمەی داهاتوو
+            document.querySelector(".next-btn").classList.remove("hidden");
+        }
+
+        // فەنکشنی پرسیاری داهاتوو
+        function nextQuestion() {
+            currentQuestion++;
+            showQuestion();
+        }
+
+        // فەنکشنی دووبارە دەستپێکردنەوە
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById("score").innerHTML = score;
+            document.querySelector(".next-btn").innerHTML = "پرسیاری داهاتوو";
+            document.querySelector(".next-btn").onclick = nextQuestion;
+            showQuestion();
+        }
+
+        // دەستپێکردنی تاقیکردنەوە کاتێک پەڕەکە لۆد دەبێت
+        document.querySelector(".next-btn").onclick = function() {
+            document.querySelector(".next-btn").innerHTML = "پرسیاری داهاتوو";
+            document.querySelector(".next-btn").onclick = nextQuestion;
+            showQuestion();
+        };
+    </script>
+</body>
+</html>
